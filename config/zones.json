@@ -1,0 +1,47 @@
+{
+  "coordinate_system": "image_pixel",
+  "coordinate_system_notes": "All zone polygons in this file use image-pixel coordinates with origin at the top-left of the video frame (x right, y down). They are NOT GPS/WGS84 coordinates. Do not mix bounding-box pixel coordinates with telemetry latitude/longitude. These zones are an example overlay for demonstration and are not mapped to a real-world site or VisDrone location.",
+  "frame_reference": {
+    "width_px": 1920,
+    "height_px": 1080,
+    "origin": "top_left"
+  },
+  "zones": [
+    {
+      "zone_id": "restricted_zone_alpha",
+      "name": "Restricted Zone Alpha",
+      "zone_type": "restricted",
+      "enabled": true,
+      "coordinate_system": "image_pixel",
+      "polygon": [
+        {"x": 1200, "y": 200},
+        {"x": 1800, "y": 200},
+        {"x": 1800, "y": 800},
+        {"x": 1200, "y": 800}
+      ],
+      "rules": {
+        "restricted_zone_entry": true,
+        "loitering": true,
+        "unauthorized_vehicle": true
+      }
+    },
+    {
+      "zone_id": "watch_zone_bravo",
+      "name": "Watch Zone Bravo",
+      "zone_type": "watch",
+      "enabled": true,
+      "coordinate_system": "image_pixel",
+      "polygon": [
+        {"x": 80, "y": 600},
+        {"x": 500, "y": 600},
+        {"x": 500, "y": 1000},
+        {"x": 80, "y": 1000}
+      ],
+      "rules": {
+        "restricted_zone_entry": false,
+        "loitering": true,
+        "unauthorized_vehicle": false
+      }
+    }
+  ]
+}

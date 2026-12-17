@@ -1,0 +1,38 @@
+{
+  "project": "VigiDrone AI",
+  "zone_coordinate_system": "normalized_image_coordinates",
+  "zone_name": "DEMO_VEHICLE_MONITORING_ZONE",
+  "zone_is_simulated": true,
+  "restricted_zone_polygon": [
+    [
+      0.4,
+      0.42
+    ],
+    [
+      0.6,
+      0.42
+    ],
+    [
+      0.6,
+      0.62
+    ],
+    [
+      0.4,
+      0.62
+    ]
+  ],
+  "frame_sampling_step": 5,
+  "loitering": {
+    "minimum_observations": 10,
+    "minimum_sampled_frame_span": 45,
+    "maximum_displacement_pixels": 35
+  },
+  "vehicle_classes": [
+    "car",
+    "truck",
+    "bus"
+  ],
+  "person_classes": [
+    "person"
+  ]
+}

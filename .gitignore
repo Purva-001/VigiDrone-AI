@@ -1,0 +1,66 @@
+# Secrets
+.env
+.env.local
+.streamlit/secrets.toml
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Testing / tooling
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+
+# Model weights and large vision artifacts
+*.pt
+*.onnx
+*.engine
+weights/
+runs/
+
+# Generated / imported data (keep folder placeholders)
+data/*.db
+data/*.sqlite
+data/backups/
+data/detections/*
+!data/detections/.gitkeep
+data/frames/*
+!data/frames/.gitkeep
+frames/
+data/demo/*
+!data/demo/.gitkeep
+data/exports/*
+!data/exports/.gitkeep
+*.mp4
+*.avi
+*.mkv
+*.zip
+
+# Logs
+*.log
+logs/

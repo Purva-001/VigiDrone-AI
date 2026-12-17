@@ -1,0 +1,263 @@
+{
+  "experiment": "B2_final_testdev",
+  "model": "YOLO11n pretrained",
+  "tracker": {
+    "tracker_type": "bytetrack",
+    "track_high_thresh": 0.2,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.2,
+    "track_buffer": 30,
+    "match_thresh": 0.85,
+    "fuse_score": true
+  },
+  "confidence": 0.05,
+  "image_size": 960,
+  "frame_step": 5,
+  "device": "cpu",
+  "completed_sequences": {
+    "uav0000009_03358_v": {
+      "source_frames": 219,
+      "frames_processed": 44,
+      "detections": 577,
+      "unique_track_ids": 80,
+      "class_counts": {
+        "car": 570,
+        "truck": 4,
+        "person": 3
+      },
+      "processing_time_seconds": 15.85,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000009_03358_v.jsonl"
+    },
+    "uav0000073_00600_v": {
+      "source_frames": 328,
+      "frames_processed": 66,
+      "detections": 897,
+      "unique_track_ids": 77,
+      "class_counts": {
+        "person": 894,
+        "car": 3
+      },
+      "processing_time_seconds": 25.79,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000073_00600_v.jsonl"
+    },
+    "uav0000073_04464_v": {
+      "source_frames": 312,
+      "frames_processed": 63,
+      "detections": 1226,
+      "unique_track_ids": 90,
+      "class_counts": {
+        "person": 1177,
+        "bus": 12,
+        "handbag": 1,
+        "stop sign": 6,
+        "car": 2,
+        "truck": 1,
+        "suitcase": 27
+      },
+      "processing_time_seconds": 33.55,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000073_04464_v.jsonl"
+    },
+    "uav0000077_00720_v": {
+      "source_frames": 780,
+      "frames_processed": 156,
+      "detections": 1901,
+      "unique_track_ids": 164,
+      "class_counts": {
+        "car": 1186,
+        "bus": 83,
+        "truck": 611,
+        "person": 15,
+        "chair": 1,
+        "boat": 4,
+        "refrigerator": 1
+      },
+      "processing_time_seconds": 55.93,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000077_00720_v.jsonl"
+    },
+    "uav0000088_00290_v": {
+      "source_frames": 296,
+      "frames_processed": 60,
+      "detections": 480,
+      "unique_track_ids": 82,
+      "class_counts": {
+        "person": 478,
+        "tennis racket": 1,
+        "chair": 1
+      },
+      "processing_time_seconds": 20.48,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000088_00290_v.jsonl"
+    },
+    "uav0000119_02301_v": {
+      "source_frames": 179,
+      "frames_processed": 36,
+      "detections": 564,
+      "unique_track_ids": 39,
+      "class_counts": {
+        "car": 510,
+        "person": 27,
+        "traffic light": 14,
+        "truck": 13
+      },
+      "processing_time_seconds": 12.33,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000119_02301_v.jsonl"
+    },
+    "uav0000120_04775_v": {
+      "source_frames": 1000,
+      "frames_processed": 200,
+      "detections": 3178,
+      "unique_track_ids": 278,
+      "class_counts": {
+        "car": 2112,
+        "person": 862,
+        "traffic light": 82,
+        "motorcycle": 6,
+        "truck": 98,
+        "bus": 18
+      },
+      "processing_time_seconds": 80.03,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000120_04775_v.jsonl"
+    },
+    "uav0000161_00000_v": {
+      "source_frames": 308,
+      "frames_processed": 62,
+      "detections": 1649,
+      "unique_track_ids": 76,
+      "class_counts": {
+        "car": 1269,
+        "motorcycle": 74,
+        "person": 107,
+        "truck": 199
+      },
+      "processing_time_seconds": 22.6,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000161_00000_v.jsonl"
+    },
+    "uav0000188_00000_v": {
+      "source_frames": 260,
+      "frames_processed": 52,
+      "detections": 356,
+      "unique_track_ids": 45,
+      "class_counts": {
+        "car": 321,
+        "bus": 15,
+        "truck": 16,
+        "boat": 3,
+        "person": 1
+      },
+      "processing_time_seconds": 18.12,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000188_00000_v.jsonl"
+    },
+    "uav0000201_00000_v": {
+      "source_frames": 677,
+      "frames_processed": 136,
+      "detections": 446,
+      "unique_track_ids": 97,
+      "class_counts": {
+        "truck": 138,
+        "car": 266,
+        "bus": 40,
+        "traffic light": 1,
+        "motorcycle": 1
+      },
+      "processing_time_seconds": 43.27,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000201_00000_v.jsonl"
+    },
+    "uav0000249_00001_v": {
+      "source_frames": 360,
+      "frames_processed": 72,
+      "detections": 336,
+      "unique_track_ids": 69,
+      "class_counts": {
+        "car": 334,
+        "person": 1,
+        "traffic light": 1
+      },
+      "processing_time_seconds": 24.37,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000249_00001_v.jsonl"
+    },
+    "uav0000249_02688_v": {
+      "source_frames": 244,
+      "frames_processed": 49,
+      "detections": 142,
+      "unique_track_ids": 44,
+      "class_counts": {
+        "car": 134,
+        "boat": 5,
+        "bus": 3
+      },
+      "processing_time_seconds": 15.9,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000249_02688_v.jsonl"
+    },
+    "uav0000297_00000_v": {
+      "source_frames": 146,
+      "frames_processed": 30,
+      "detections": 534,
+      "unique_track_ids": 97,
+      "class_counts": {
+        "person": 165,
+        "car": 324,
+        "bus": 31,
+        "truck": 14
+      },
+      "processing_time_seconds": 10.04,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000297_00000_v.jsonl"
+    },
+    "uav0000297_02761_v": {
+      "source_frames": 373,
+      "frames_processed": 75,
+      "detections": 2350,
+      "unique_track_ids": 93,
+      "class_counts": {
+        "car": 1652,
+        "person": 543,
+        "bus": 113,
+        "truck": 40,
+        "chair": 2
+      },
+      "processing_time_seconds": 24.21,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000297_02761_v.jsonl"
+    },
+    "uav0000306_00230_v": {
+      "source_frames": 420,
+      "frames_processed": 84,
+      "detections": 1247,
+      "unique_track_ids": 109,
+      "class_counts": {
+        "person": 54,
+        "car": 1074,
+        "truck": 64,
+        "bus": 48,
+        "motorcycle": 7
+      },
+      "processing_time_seconds": 27.71,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000306_00230_v.jsonl"
+    },
+    "uav0000355_00001_v": {
+      "source_frames": 468,
+      "frames_processed": 94,
+      "detections": 1088,
+      "unique_track_ids": 66,
+      "class_counts": {
+        "bus": 139,
+        "car": 745,
+        "person": 21,
+        "truck": 183
+      },
+      "processing_time_seconds": 33.17,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000355_00001_v.jsonl"
+    },
+    "uav0000370_00001_v": {
+      "source_frames": 265,
+      "frames_processed": 53,
+      "detections": 81,
+      "unique_track_ids": 10,
+      "class_counts": {
+        "truck": 40,
+        "train": 28,
+        "bus": 12,
+        "car": 1
+      },
+      "processing_time_seconds": 17.33,
+      "output_file": "/content/drive/MyDrive/VigiDrone/TestDev_B2_Final/sequences/uav0000370_00001_v.jsonl"
+    }
+  }
+}
