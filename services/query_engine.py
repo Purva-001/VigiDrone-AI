@@ -328,6 +328,71 @@ class QueryEngine:
             ev["evidence_detections"] = det_rows
             return ev
 
+    def get_events_by_ids(self, event_identifiers: list[str]) -> dict[str, Any]:
+        """Retrieve several event records and their sequence-local track context.
+
+        Event IDs are deduplicated while preserving the order supplied by the user.
+        Missing IDs are reported separately so valid evidence is still returned.
+        """
+        requested_ids = list(
+            dict.fromkeys(
+                str(event_id).strip().upper()
+                for event_id in event_identifiers
+                if str(event_id).strip()
+            )
+        )
+
+        retrieved_events: list[dict[str, Any]] = []
+        missing_ids: list[str] = []
+
+        # Imported locally to keep the query engine's base imports lightweight.
+        from agent.context_manager import get_track_history
+
+        for event_id in requested_ids:
+            event = self.get_event_by_id(event_id)
+            if event is None:
+                missing_ids.append(event_id)
+                continue
+
+            track_history = None
+            sequence_id = event.get("sequence_id")
+            track_id = event.get("track_id")
+            if sequence_id and track_id is not None:
+                history = get_track_history(
+                    str(sequence_id),
+                    int(track_id),
+                    db_path=self.db_path,
+                    settings=self.settings,
+                )
+                if history:
+                    track_history = {
+                        key: history[key]
+                        for key in (
+                            "first_frame",
+                            "last_frame",
+                            "observation_count",
+                            "avg_confidence",
+                            "status",
+                        )
+                        if key in history
+                    }
+                    track_history["sample_detections"] = (history.get("detections") or [])[:20]
+
+            retrieved_events.append(
+                {
+                    "event": event,
+                    "track_history": track_history,
+                }
+            )
+
+        return {
+            "requested_event_ids": requested_ids,
+            "retrieved_event_count": len(retrieved_events),
+            "missing_event_ids": missing_ids,
+            "events": retrieved_events,
+            "validation_passed": not missing_ids and len(retrieved_events) == len(requested_ids),
+        }
+
     def query_alerts(
         self,
         *,
@@ -615,14 +680,88 @@ class QueryEngine:
                 ),
             )
 
-        # 1. Explain specific event ID (EVT-00001) or explicit unknown event reference
-        if any(kw in ql for kw in ("unknown event", "nonexistent event", "missing event")):
+        # Extract explicit event IDs before applying the unknown-event guard.
+        # A comparison question may legitimately contain wording such as
+        # "identify any missing event IDs" while also supplying valid EVT IDs.
+        # Such a question must go through multi-event retrieval, not the guard.
+        requested_event_ids = list(
+            dict.fromkeys(
+                event_id.upper()
+                for event_id in re.findall(r"\b(EVT-\d+)\b", q, flags=re.IGNORECASE)
+            )
+        )
+
+        # Only treat "unknown/nonexistent/missing event" as an unknown-event
+        # request when the user did not provide any concrete EVT identifier.
+        if not requested_event_ids and any(
+            kw in ql for kw in ("unknown event", "nonexistent event", "missing event")
+        ):
             return QueryBundle(
                 question=q,
                 intent="explain_event",
                 tool_calls=["get_event_by_id('UNKNOWN')"],
                 missing_or_unsupported="No valid event ID was provided or matched in the database (example valid format: EVT-00001).",
             )
+
+        # Handle questions that explicitly reference two or more event IDs.
+        # This must run before the single-event regex below, which only captures
+        # the first matching ID.
+        if len(requested_event_ids) >= 2:
+            evidence = self.get_events_by_ids(requested_event_ids)
+            event_items = evidence["events"]
+            multi_event_tool_calls = [
+                f"get_event_by_id('{event_id}')" for event_id in requested_event_ids
+            ]
+            for item in event_items:
+                event = item["event"]
+                if event.get("sequence_id") and event.get("track_id") is not None:
+                    multi_event_tool_calls.append(
+                        f"get_track_history('{event['sequence_id']}', {event['track_id']})"
+                    )
+
+            bundle = QueryBundle(
+                question=q,
+                intent="multi_event_investigation",
+                tool_calls=multi_event_tool_calls,
+                records=evidence,
+            )
+
+            if not event_items:
+                bundle.missing_or_unsupported = (
+                    "None of the requested event IDs were found in the database. "
+                    f"Missing IDs: {', '.join(evidence['missing_event_ids'])}."
+                )
+                return bundle
+
+            retrieved_ids: list[str] = []
+            sequence_ids: set[str] = set()
+            track_refs: set[str] = set()
+            frame_numbers: set[int] = set()
+
+            for item in event_items:
+                event = item["event"]
+                event_id = str(event.get("source_event_id") or "").strip()
+                if event_id:
+                    retrieved_ids.append(event_id)
+
+                sequence_id = event.get("sequence_id")
+                track_id = event.get("track_id")
+                if sequence_id:
+                    sequence_ids.add(str(sequence_id))
+                    if track_id is not None:
+                        track_refs.add(f"{sequence_id}:{track_id}")
+
+                for frame_number in event.get("evidence_frame_ids", []):
+                    try:
+                        frame_numbers.add(int(frame_number))
+                    except (TypeError, ValueError):
+                        continue
+
+            bundle.evidence_refs["event_ids"] = retrieved_ids
+            bundle.evidence_refs["sequence_ids"] = sorted(sequence_ids)
+            bundle.evidence_refs["track_refs"] = sorted(track_refs)
+            bundle.evidence_refs["frame_numbers"] = sorted(frame_numbers)
+            return bundle
 
         ev_match = re.search(r"\b(EVT-\d+)\b", q, flags=re.IGNORECASE)
         if ev_match:

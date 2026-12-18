@@ -29,7 +29,177 @@ def build_deterministic_reasoning(bundle: QueryBundle) -> dict[str, Any]:
     intent = bundle.intent
     rec = bundle.records
 
-    if intent == "explain_event":
+    if intent == "multi_event_investigation":
+        requested_ids = rec.get("requested_event_ids", [])
+        missing_ids = rec.get("missing_event_ids", [])
+        event_items = rec.get("events", [])
+
+        # Each item is normally {"event": <event row>, "track_history": <summary>}.
+        # Accept a direct event row as well, so this formatter remains defensive.
+        normalized_items: list[tuple[dict[str, Any], Any]] = []
+        for item in event_items:
+            if not isinstance(item, dict):
+                continue
+            event = item.get("event", item)
+            if isinstance(event, dict):
+                normalized_items.append((event, item.get("track_history")))
+
+        def _event_id(event: dict[str, Any]) -> str:
+            return str(event.get("source_event_id") or event.get("event_id") or event.get("id") or "Unknown event")
+
+        def _confidence_range(values: Any) -> str:
+            if not isinstance(values, (list, tuple)):
+                return "—"
+            parsed: list[float] = []
+            for value in values:
+                try:
+                    parsed.append(float(value))
+                except (TypeError, ValueError):
+                    continue
+            if not parsed:
+                return "—"
+            return f"{min(parsed):.3f}–{max(parsed):.3f}"
+
+        def _cell(value: Any) -> str:
+            if value is None or value == "":
+                return "—"
+            return str(value).replace("|", "\\|").replace("\n", " ")
+
+        observed_facts.append(
+            f"Retrieved `{len(normalized_items)}` of `{len(requested_ids)}` requested event records from SQLite."
+        )
+        if normalized_items:
+            observed_facts.append(
+                "The comparison below uses stored event fields, including sequence, track, object class, "
+                "frame span, observation count, confidence range, severity, and status."
+            )
+
+        table_rows: list[str] = []
+        track_groups: dict[tuple[str, str], list[str]] = {}
+        simulated_zones: set[str] = set()
+
+        for event, track_history in normalized_items:
+            event_id = _event_id(event)
+            sequence_id = str(event.get("sequence_id") or "—")
+            track_id = event.get("track_id")
+            object_class = event.get("object_class") or "—"
+            frame_range = f"{event.get('first_frame', '—')}–{event.get('last_frame', '—')}"
+            observation_count = event.get("observation_count")
+            confidence = _confidence_range(event.get("confidence_values", []))
+            severity = event.get("severity") or "—"
+            status = event.get("status") or "—"
+            event_type = event.get("event_type") or "—"
+
+            table_rows.append(
+                "| " + " | ".join(
+                    _cell(value)
+                    for value in (
+                        event_id,
+                        event_type,
+                        object_class,
+                        sequence_id,
+                        track_id,
+                        frame_range,
+                        observation_count,
+                        confidence,
+                        severity,
+                        status,
+                    )
+                ) + " |"
+            )
+
+            if event.get("sequence_id") is not None and track_id is not None:
+                key = (str(event["sequence_id"]), str(track_id))
+                track_groups.setdefault(key, []).append(event_id)
+
+            if event.get("zone_is_simulated"):
+                zone = event.get("zone_name") or event.get("zone_id") or "unnamed demo zone"
+                simulated_zones.add(str(zone))
+
+            # Track-history values are supporting context, not a replacement for
+            # the event row. Include only fields that are actually present.
+            if isinstance(track_history, dict):
+                history_count = track_history.get("observation_count")
+                if history_count is not None:
+                    observed_facts.append(
+                        f"Track `{track_id}` in sequence `{sequence_id}` has `{history_count}` observations "
+                        "in its retrieved track-history summary."
+                    )
+
+        observed_facts.append(
+            f"The retrieved events cover `{len(track_groups)}` distinct sequence-local track reference(s)."
+        )
+
+        repeated_track_groups = [
+            (sequence_id, track_id, event_ids)
+            for (sequence_id, track_id), event_ids in track_groups.items()
+            if len(event_ids) > 1
+        ]
+        if repeated_track_groups:
+            group_lines = [
+                f"- Sequence `{sequence_id}`, track `#{track_id}`: {', '.join(f'`{event_id}`' for event_id in event_ids)}"
+                for sequence_id, track_id, event_ids in repeated_track_groups
+            ]
+            inferences.append(
+                "These event records share the same sequence-local track reference:\n" + "\n".join(group_lines)
+            )
+        else:
+            inferences.append(
+                "No two retrieved event records share the same `(sequence_id, track_id)` reference."
+            )
+
+        if missing_ids:
+            inferences.append(
+                "The following requested IDs were not found in the database: "
+                + ", ".join(f"`{event_id}`" for event_id in missing_ids)
+                + ". The retrieved records are still shown above; missing IDs are not treated as evidence."
+            )
+
+        inferences.append(
+            "Track IDs are sequence-local. The same numeric track ID in different sequences must not be "
+            "treated as the same tracked object."
+        )
+        inferences.append(
+            "Frame numbers are local to each source sequence; frame numbers from different sequences do "
+            "not establish synchronized real-world times."
+        )
+        inferences.append(
+            "A detection or rule-generated event does not by itself establish unauthorized access, "
+            "malicious intent, or a person's identity."
+        )
+
+        if simulated_zones:
+            simulated_context.append(
+                "The following event zone(s) are marked as simulated in the stored records: "
+                + ", ".join(f"`{zone}`" for zone in sorted(simulated_zones))
+                + ". They are demo-zone context, not verified real-world perimeter boundaries."
+            )
+        elif normalized_items:
+            simulated_context.append(
+                "Interpret any zone-related labels using each event's stored `zone_is_simulated` field; "
+                "the retrieved records do not establish a verified real-world perimeter."
+            )
+
+        header = (
+            "### Multi-Event Investigation\n\n"
+            f"**Requested event IDs:** {', '.join(f'`{event_id}`' for event_id in requested_ids) or 'None'}\n\n"
+            f"**Retrieved:** {len(normalized_items)} / {len(requested_ids)}"
+        )
+        table = (
+            "| Event ID | Event type | Object | Sequence | Track | Frame range | Observations | Confidence range | Severity | Status |\n"
+            "|---|---|---|---|---:|---:|---:|---:|---|---|\n"
+            + "\n".join(table_rows)
+            if table_rows
+            else "No requested event records were retrieved."
+        )
+        answer_parts = [header, "**Evidence Comparison**\n\n" + table]
+        if simulated_context:
+            answer_parts.append("**Simulated Context**\n\n" + "\n".join(f"- {item}" for item in simulated_context))
+        if inferences:
+            answer_parts.append("**Analytical Assessment**\n\n" + "\n".join(f"- {item}" for item in inferences))
+        answer = "\n\n".join(answer_parts)
+
+    elif intent == "explain_event":
         ev = rec["event"]
         ev_id = ev.get("source_event_id") or f"EVT-DB-{ev['id']}"
         frames = ev.get("evidence_frame_ids", [])
