@@ -1,7 +1,8 @@
+
 """Application settings for VigiDrone AI.
 
 Values can be overridden with environment variables (see .env.example).
-Secrets such as GEMINI_API_KEY must never be hardcoded.
+Secrets such as GEMINI_API_KEY and HF_TOKEN must never be hardcoded.
 """
 
 from __future__ import annotations
@@ -38,21 +39,38 @@ class Settings(BaseSettings):
     detections_directory: Path = Field(default=PROJECT_ROOT / "data" / "detections")
     imports_directory: Path = Field(default=PROJECT_ROOT / "data" / "imports")
     frames_directory: Path = Field(default=PROJECT_ROOT / "data" / "frames")
+
     visdrone_frames_dir: Optional[Path] = Field(
         default=None,
         description="Optional external VisDrone frames directory (VISDRONE_FRAMES_DIR).",
     )
+
     visdrone_frames_base_url: str = Field(
         default="",
         description="Optional remote base URL hosting VisDrone frames for cloud deployment.",
     )
+
+    hf_token: str = Field(
+        default="",
+        description="Optional read-only Hugging Face token for private frame hosting.",
+    )
+    hf_dataset_repo_id: str = Field(
+    default="Purvaaaaa/vigidrone-frames",
+    description="Hugging Face dataset repository containing sampled VisDrone frames.",
+)
+
     demo_directory: Path = Field(default=PROJECT_ROOT / "data" / "demo")
     exports_directory: Path = Field(default=PROJECT_ROOT / "data" / "exports")
     zones_config_path: Path = Field(default=PROJECT_ROOT / "config" / "zones.json")
-    event_config_path: Path = Field(default=PROJECT_ROOT / "data" / "imports" / "event_config.json")
+    event_config_path: Path = Field(
+        default=PROJECT_ROOT / "data" / "imports" / "event_config.json"
+    )
     schema_path: Path = Field(default=PROJECT_ROOT / "database" / "schema.sql")
 
-    gemini_api_key: str = Field(default="", description="Read from st.secrets or GEMINI_API_KEY.")
+    gemini_api_key: str = Field(
+        default="",
+        description="Read from st.secrets or GEMINI_API_KEY.",
+    )
     gemini_api_keys: list[str] = Field(
         default_factory=list,
         description="Optional multiple Gemini keys (st.secrets['GEMINI_API_KEYS'] or GEMINI_API_KEYS).",
@@ -62,7 +80,9 @@ class Settings(BaseSettings):
     gemini_key_cooldown_seconds: float = Field(default=60.0, ge=0.0)
     use_streamlit_secrets: bool = Field(default=True)
 
-    default_detection_confidence: float = Field(default=0.35, ge=0.0, le=1.0)
+    default_detection_confidence: float = Field(
+        default=0.35, ge=0.0, le=1.0
+    )
     loitering_duration_seconds: float = Field(default=8.0, ge=0.0)
     low_battery_percent: float = Field(default=20.0, ge=0.0, le=100.0)
     low_altitude_m: float = Field(default=8.0, ge=0.0)

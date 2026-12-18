@@ -1,3 +1,4 @@
+
 """VigiDrone AI Streamlit application entry point."""
 
 from __future__ import annotations
@@ -37,32 +38,53 @@ def _ensure_ready() -> None:
     qe = QueryEngine(settings=settings)
     try:
         overview = qe.get_overview_metrics()
-        if overview["total_detections"] == 0 or overview["total_events"] == 0 or overview["total_telemetry"] == 0:
+        if (
+            overview["total_detections"] == 0
+            or overview["total_events"] == 0
+            or overview["total_telemetry"] == 0
+        ):
             bootstrap_database(settings=settings)
     except Exception:
         bootstrap_database(settings=settings)
 
 
 def _sync_streamlit_secrets(settings) -> None:
-    """Sync optional runtime overrides from st.secrets without mutating credentials on disk."""
+    """Sync optional runtime overrides from Streamlit secrets."""
     try:
         if not settings.visdrone_frames_base_url:
-            base_url = str(st.secrets.get("VISDRONE_FRAMES_BASE_URL", "")).strip()
+            base_url = str(
+                st.secrets.get("VISDRONE_FRAMES_BASE_URL", "")
+            ).strip()
+
             if base_url:
                 settings.visdrone_frames_base_url = base_url
-    except Exception:
-        pass
+
+        if not settings.hf_token:
+            hf_token = str(
+                st.secrets.get("HF_TOKEN", "")
+            ).strip()
+
+            if hf_token:
+                settings.hf_token = hf_token
+
+    except Exception as exc:
+        LOGGER.debug(
+            "Optional Streamlit secrets unavailable: %s",
+            type(exc).__name__,
+        )
 
 
 def main() -> None:
     """Launch the VigiDrone AI six-page operations platform."""
     settings = get_settings()
+
     st.set_page_config(
         page_title=f"{settings.application_name} — {settings.application_subtitle}",
         page_icon="◈",
         layout="wide",
         initial_sidebar_state="expanded",
     )
+
     inject_theme()
     _sync_streamlit_secrets(settings)
     _ensure_ready()
@@ -99,20 +121,29 @@ def main() -> None:
             f"Events: **{overview['total_events']:,}**  \n"
             f"Open Alerts: **{overview['open_alerts']:,}**"
         )
+
         st.caption("Model: `YOLO11n + ByteTrack B2` (conf 0.05, imgsz 960, step 5)")
+
         if settings.application_mode.lower() == "demo":
-            st.info("Demo mode active. Simulated telemetry & zones are explicitly labelled.")
+            st.info(
+                "Demo mode active. Simulated telemetry & zones are explicitly labelled."
+            )
 
     if selected_page == "Command Centre":
         render_command_centre(query_engine, settings)
+
     elif selected_page == "Video Analysis":
         render_video_analysis(query_engine, settings)
+
     elif selected_page == "Alert Centre":
         render_alert_centre(query_engine, settings)
+
     elif selected_page == "Drone Telemetry":
         render_drone_telemetry(query_engine, settings)
+
     elif selected_page == "Frame Explorer":
         render_frame_explorer(query_engine, settings)
+
     elif selected_page == "Ask VigiDrone AI":
         render_ask_ai(settings)
 
